@@ -23,7 +23,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////
 
 module hazard (
-  input  logic BPWrongE,         // Taken branch/jump in Execute stage flushes D and E
+  input  logic BPWrongE,         // Taken branch/jump in Execute stage flushes F and D (via FlushD and FlushE)
   input  logic StructuralStallD, // Load-use or store-followed-by-load stall from Decode stage
   input  logic ExternalStall,    // External stall holds the entire pipeline
   // Stall & flush outputs
@@ -36,7 +36,7 @@ module hazard (
   logic LatestUnstalledE;
 
   // Flush causes:
-  //   Taken branches and jumps (BPWrongE) are resolved in Execute and flush the two younger instructions in D and E.
+  //   Taken branches and jumps (BPWrongE) are resolved in Execute and flush the two younger instructions in F and D (via FlushD and FlushE).
   assign FlushDCause = BPWrongE;
   assign FlushECause = BPWrongE;
 

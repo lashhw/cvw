@@ -179,7 +179,7 @@ module tb_cosim import cvw::*; ();
           report_mismatch("IEUAdrE", {32'b0, golden.core.ieu.IEUAdrE}, {32'b0, dut_min.core.ieu.IEUAdrE});
 
         if (sf_golden !== sf_min)
-          report_mismatch("StallFlush{FDEWM,DEWM}", {55'b0, sf_golden}, {55'b0, sf_min});
+          report_mismatch("StallFlush{FDEMW,DEMW}", {55'b0, sf_golden}, {55'b0, sf_min});
 
         if (golden.core.ieu.c.RegWriteW !== dut_min.core.ieu.c.RegWriteW)
           report_mismatch("RegWriteW", {63'b0, golden.core.ieu.c.RegWriteW}, {63'b0, dut_min.core.ieu.c.RegWriteW});

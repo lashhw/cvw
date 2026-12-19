@@ -28,7 +28,7 @@ module controller (
   // Decode stage
   input  logic [31:0] InstrD,                  // Instruction in Decode stage
   output logic [2:0]  ImmSrcD,                 // Type of immediate extension
-  output logic        StructuralStallD,        // Load-use or store-after-load stall
+  output logic        StructuralStallD,        // Load-use or store-followed-by-load stall
   output logic [4:0]  Rs1D, Rs2D,              // Source register indices in Decode
   // Execute stage
   input  logic        StallE, FlushE,          // Stall, flush Execute stage

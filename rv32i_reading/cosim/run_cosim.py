@@ -155,7 +155,8 @@ def compile_cosim(jobs: int, force: bool) -> None:
 
 
 def run_one_test(memfile: Path, max_cycles: int, stress_stall: bool) -> tuple[str, int, str, int, list[str]]:
-    tohost_hex = find_tohost_addr(memfile) or "0"
+    found_tohost = find_tohost_addr(memfile)
+    tohost_hex = found_tohost or "0"
     cmd = [
         str(BINARY),
         f"+MEMFILE={memfile}",
@@ -177,11 +178,17 @@ def run_one_test(memfile: Path, max_cycles: int, stress_stall: bool) -> tuple[st
         status, c_s, mm_s, tohost_val = m.group(1), m.group(2), m.group(3), m.group(4)
         cycles = int(c_s)
         mismatches = int(mm_s)
+    if res.returncode != 0:
+        status = "ERROR"
     diag: list[str] = []
     if status != "PASS":
+        if found_tohost is None:
+            diag.append("Warning: no `tohost` symbol found in matching .objdump.lab/.objdump.addr; passed +TOHOST=0")
+        if res.returncode != 0:
+            diag.append(f"Simulator exited with non-zero status: {res.returncode}")
         lines = [ln for ln in out.splitlines() if ln.strip()]
         important = [ln for ln in lines if "Too few data entries" not in ln]
-        diag = (important if important else lines)[:30]
+        diag.extend((important if important else lines)[:30])
     return status, cycles, tohost_val, mismatches, diag
 
 
