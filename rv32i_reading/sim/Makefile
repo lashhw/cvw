@@ -17,6 +17,7 @@ SIM_BIN   := $(OBJ_DIR)/Vtb_rv32i
 # Program and simulation settings (defaults to demo.S -> build/demo.elf -> build/demo.memfile)
 ELF        ?= $(BUILD_DIR)/demo.elf
 MEMFILE    := $(BUILD_DIR)/$(basename $(notdir $(ELF))).memfile
+DISASM     := $(BUILD_DIR)/$(basename $(notdir $(ELF))).disasm
 VCD        := $(BUILD_DIR)/$(basename $(notdir $(ELF))).vcd
 MAX_CYCLES ?= 100000
 
@@ -71,7 +72,7 @@ $(SIM_BIN): $(TB_SRCS) $(GENERIC_SRCS) $(RTL_SRCS)
 	@mkdir -p $(OBJ_DIR)
 	verilator $(VERILATOR_FLAGS) $(GENERIC_INC_FLAGS) $(GENERIC_SRCS) $(TB_SRCS) $(RTL_SRCS)
 
-# --- 6. Software build (.S -> .elf -> .memfile) ------------------------------
+# --- 6. Software build (.S -> .elf -> .memfile / .disasm) --------------------
 $(BUILD_DIR)/%.elf: %.S link.ld
 	@mkdir -p $(BUILD_DIR)
 	riscv64-unknown-elf-gcc -march=rv32i -mabi=ilp32 -nostdlib -nostartfiles -static -Wl,--no-warn-rwx-segments -T link.ld $< -o $@
@@ -82,6 +83,10 @@ $(MEMFILE): $(ELF)
 	od -An -tx4 -v -w4 $(BUILD_DIR)/tmp.bin | tr -d ' ' > $@
 	@rm -f $(BUILD_DIR)/tmp.bin
 
+$(DISASM): $(ELF)
+	@mkdir -p $(BUILD_DIR)
+	riscv64-unknown-elf-objdump -d $< > $@
+
 # --- 7. Simulation targets ---------------------------------------------------
 # Look up `tohost` address from ELF (defaults to 0 if absent) and invoke Vtb_rv32i.
 RUN_SIM = \
@@ -91,15 +96,15 @@ RUN_SIM = \
 run: build $(MEMFILE)
 	@$(RUN_SIM)
 
-trace: build $(MEMFILE)
-	@$(RUN_SIM) +TRACE=1 | python3 annotate_trace.py $(ELF)
+trace: build $(MEMFILE) $(DISASM)
+	@$(RUN_SIM) +TRACE=1 | python3 annotate_trace.py $(DISASM)
 
 vcd: build $(MEMFILE)
 	@$(RUN_SIM) +VCD=$(VCD)
 	@echo "VCD: $(CURDIR)/$(VCD)  ->  gtkwave $(CURDIR)/$(VCD)"
 
-disasm: $(ELF)
-	riscv64-unknown-elf-objdump -d $(ELF)
+disasm: $(DISASM)
+	@cat $(DISASM)
 
 clean:
 	rm -rf $(BUILD_DIR)
