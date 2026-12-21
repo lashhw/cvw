@@ -4,7 +4,7 @@
 #   make                      Build the simulator binary (build/obj_dir/Vtb_rv32i)
 #   make run   [ELF=...]      Run an ELF (default: build/demo.elf, built from demo.S)
 #   make trace [ELF=...]      Run with cycle-by-cycle pipeline trace
-#   make vcd   [ELF=...]      Run with pipeline trace + VCD waveform
+#   make vcd   [ELF=...]      Run and dump VCD waveform
 #   make disasm [ELF=...]     Print objdump disassembly of ELF
 #   make clean                Remove all generated files in build/
 
@@ -14,9 +14,11 @@ BUILD_DIR := build
 OBJ_DIR   := $(BUILD_DIR)/obj_dir
 SIM_BIN   := $(OBJ_DIR)/Vtb_rv32i
 
-# Program to run (defaults to demo.S -> build/demo.elf -> build/demo.memfile)
-ELF     ?= $(BUILD_DIR)/demo.elf
-MEMFILE := $(BUILD_DIR)/$(basename $(notdir $(ELF))).memfile
+# Program and simulation settings (defaults to demo.S -> build/demo.elf -> build/demo.memfile)
+ELF        ?= $(BUILD_DIR)/demo.elf
+MEMFILE    := $(BUILD_DIR)/$(basename $(notdir $(ELF))).memfile
+VCD        := $(BUILD_DIR)/$(basename $(notdir $(ELF))).vcd
+MAX_CYCLES ?= 100000
 
 # --- 1. Testbench & DPI stub -------------------------------------------------
 # wrapper_sim.c provides the getenvval() DPI-C stub imported by rom1p1r / ram1p1rwbe.
@@ -81,14 +83,20 @@ $(MEMFILE): $(ELF)
 	@rm -f $(BUILD_DIR)/tmp.bin
 
 # --- 7. Simulation targets ---------------------------------------------------
+# Look up `tohost` address from ELF (defaults to 0 if absent) and invoke Vtb_rv32i.
+RUN_SIM = \
+	TOHOST=$$(riscv64-unknown-elf-nm $(ELF) | awk '$$3=="tohost"{print $$1}'); \
+	$(SIM_BIN) +MEMFILE=$(MEMFILE) +TOHOST=$${TOHOST:-0} +MAXCYCLES=$(MAX_CYCLES)
+
 run: build $(MEMFILE)
-	python3 run_sim.py $(ELF) $(MEMFILE)
+	@$(RUN_SIM)
 
 trace: build $(MEMFILE)
-	python3 run_sim.py $(ELF) $(MEMFILE) --trace
+	@$(RUN_SIM) +TRACE=1 | python3 annotate_trace.py $(ELF)
 
 vcd: build $(MEMFILE)
-	python3 run_sim.py $(ELF) $(MEMFILE) --trace --vcd
+	@$(RUN_SIM) +VCD=$(VCD)
+	@echo "VCD: $(CURDIR)/$(VCD)  ->  gtkwave $(CURDIR)/$(VCD)"
 
 disasm: $(ELF)
 	riscv64-unknown-elf-objdump -d $(ELF)

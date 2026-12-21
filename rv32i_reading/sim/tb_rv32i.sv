@@ -22,7 +22,7 @@ module tb_rv32i;
   initial begin
     if (!$value$plusargs("MEMFILE=%s", memfile) || memfile == "") begin
       $display("SIM ERROR: missing +MEMFILE=<path>");
-      $finish;
+      $fatal(1);
     end
     void'($value$plusargs("TOHOST=%h", tohost_addr));
     void'($value$plusargs("MAXCYCLES=%d", max_cycles));
@@ -58,8 +58,10 @@ module tb_rv32i;
           cycles, dut.core.ifu.PCF, dut.core.ifu.PCD, dut.core.ifu.PCE);
         if (dut.core.ieu.c.ForwardAE != 0 || dut.core.ieu.c.ForwardBE != 0)
           $write(" fwd=%0d,%0d", dut.core.ieu.c.ForwardAE, dut.core.ieu.c.ForwardBE);
-        if (dut.core.StallD)
-          $write(" STALL(%s)", dut.core.ieu.c.LoadStallD ? "load-use" : "store-load");
+        if (dut.core.StallD) begin
+          if (dut.core.ieu.c.LoadStallD) $write(" STALL(load-use)");
+          else                           $write(" STALL(store-load)");
+        end
         if (dut.core.FlushD) $write(" FLUSH(D)");
         if (dut.core.FlushE) $write(" FLUSH(E)");
         if (dut.core.MemRWM == 2'b10) $write(" LD[%08h]", dut.core.lsu.IEUAdrM);
@@ -88,10 +90,14 @@ module tb_rv32i;
         for (int r = 1; r < 32; r++)
           if (dut.core.ieu.dp.regf.rf[r] != 32'd0)
             $display("  x%02d (%-4s) = 0x%08h", r, ABI[r], dut.core.ieu.dp.regf.rf[r]);
-        if (!done_seen)         $display("SIM TIMEOUT cycles=%0d", cycles);
-        else if (tohost_val==1) $display("SIM PASS cycles=%0d tohost=%0d", cycles, tohost_val);
-        else                    $display("SIM FAIL cycles=%0d tohost=%0d", cycles, tohost_val);
-        $finish;
+        if (done_seen && tohost_val == 32'd1) begin
+          $display("SIM PASS cycles=%0d tohost=%0d", cycles, tohost_val);
+          $finish;
+        end else begin
+          if (!done_seen) $display("SIM TIMEOUT cycles=%0d", cycles);
+          else            $display("SIM FAIL cycles=%0d tohost=%0d", cycles, tohost_val);
+          $fatal(1);
+        end
       end
     end
   end
