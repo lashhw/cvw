@@ -2,7 +2,6 @@
 #
 # Common commands (run from rv32i_reading/sim/ or via `make -C rv32i_reading/sim`):
 #   make                      Build the simulator binary (build/obj_dir/Vtb_rv32i)
-#   make rebuild              Remove build/obj_dir and recompile from scratch
 #   make run   [ELF=...]      Run an ELF (default: build/demo.elf, built from demo.S)
 #   make trace [ELF=...]      Run with cycle-by-cycle pipeline trace
 #   make vcd   [ELF=...]      Run with pipeline trace + VCD waveform
@@ -61,7 +60,7 @@ VERILATOR_FLAGS := \
 	-o Vtb_rv32i
 
 # --- 5. Hardware build (RTL -> Verilator simulator) --------------------------
-.PHONY: build rebuild run trace vcd disasm clean
+.PHONY: build run trace vcd disasm clean
 .DELETE_ON_ERROR:
 
 build: $(SIM_BIN)
@@ -69,10 +68,6 @@ build: $(SIM_BIN)
 $(SIM_BIN): $(TB_SRCS) $(GENERIC_SRCS) $(RTL_SRCS)
 	@mkdir -p $(OBJ_DIR)
 	verilator $(VERILATOR_FLAGS) $(GENERIC_INC_FLAGS) $(GENERIC_SRCS) $(TB_SRCS) $(RTL_SRCS)
-
-rebuild:
-	rm -rf $(OBJ_DIR)
-	$(MAKE) build
 
 # --- 6. Software build (.S -> .elf -> .memfile) ------------------------------
 $(BUILD_DIR)/%.elf: %.S link.ld

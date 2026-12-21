@@ -4,17 +4,9 @@ A minimal, human-readable **RV32I reading copy** derived from CORE-V-Wally's RTL
 
 ## Standalone Verilator Simulator
 
-A minimal simulator for reading and running `rv32i_reading/src/` by itself:
-- [sim/tb_rv32i.sv](sim/tb_rv32i.sv): Testbench (clock, reset, IROM/DTIM loading, pipeline trace, HTIF `tohost`/console, non-zero register dump)
-- [sim/wrapper_sim.c](sim/wrapper_sim.c): Minimal DPI-C `getenvval` stub required by `rom1p1r.sv` / `ram1p1rwbe.sv`
-- [sim/Makefile](sim/Makefile): Single entry point — builds `Vtb_rv32i` with Verilator, compiles `.S` → `.elf` → `.memfile`, and runs simulation (`build`, `rebuild`, `clean`, `run`, `trace`, `vcd`, `disasm`)
-- [sim/run_sim.py](sim/run_sim.py): Helper invoked by `Makefile` to look up `tohost`, run `Vtb_rv32i`, and annotate `--trace` with `objdump -d`
-- [sim/link.ld](sim/link.ld): Linker script anchored at `0x80000000`
-- [sim/demo.S](sim/demo.S): Short self-checking RV32I demo covering forwarding, `StoreStallD`, `LoadStallD`, subword `sb`/`lb`/`lbu`, branch flush, and `jal`/`jalr`
+A minimal simulator in [sim/](sim/) for running `rv32i_reading/src/`:
 
 ```bash
-source setup.sh
-
 # Run default demo.S (auto-builds Vtb_rv32i, build/demo.elf, and build/demo.memfile)
 make -C rv32i_reading/sim run
 make -C rv32i_reading/sim trace
@@ -24,8 +16,7 @@ make -C rv32i_reading/sim vcd
 make -C rv32i_reading/sim run ELF=../../addins/riscv-arch-test/work/cvw-rv32i/elfs/rv32i/I/I-add-00.elf
 make -C rv32i_reading/sim trace ELF=../../addins/riscv-arch-test/work/cvw-rv32i/elfs/rv32i/I/I-lw-00.elf
 
-# Rebuild or clean build artifacts
-make -C rv32i_reading/sim rebuild
+# Remove generated build artifacts
 make -C rv32i_reading/sim clean
 ```
 
