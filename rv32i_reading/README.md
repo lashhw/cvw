@@ -7,12 +7,18 @@ A minimal, human-readable **RV32I reading copy** derived from CORE-V-Wally's RTL
 A minimal simulator for reading and running `rv32i_reading/src/` by itself:
 - [sim/tb_rv32i.sv](sim/tb_rv32i.sv): Testbench (clock, reset, IROM/DTIM loading, pipeline trace, HTIF `tohost`/console, non-zero register dump)
 - [sim/wrapper_sim.c](sim/wrapper_sim.c): Minimal DPI-C `getenvval` stub required by `rom1p1r.sv` / `ram1p1rwbe.sv`
-- [sim/run_sim.py](sim/run_sim.py): Compiles `Vtb_rv32i`, prepares `.S`/`.elf`/`.memfile` inputs, and annotates `--trace` with `objdump -d`
+- [sim/Makefile](sim/Makefile): Builds `Vtb_rv32i` with Verilator (`build`, `make -Bn`, `rebuild`, `clean`, plus `demo`/`trace`/`vcd` shortcuts)
+- [sim/run_sim.py](sim/run_sim.py): Invokes `make` to keep `Vtb_rv32i` up to date, prepares `.S`/`.elf`/`.memfile` inputs, and annotates `--trace` with `objdump -d`
 - [sim/link.ld](sim/link.ld): Linker script anchored at `0x80000000`
 - [sim/demo.S](sim/demo.S): Short self-checking RV32I demo covering forwarding, `StoreStallD`, `LoadStallD`, subword `sb`/`lb`/`lbu`, branch flush, and `jal`/`jalr`
 
 ```bash
 source setup.sh
+
+# Inspect the exact Verilator command or build/clean the simulator
+make -C rv32i_reading/sim -Bn
+make -C rv32i_reading/sim build
+make -C rv32i_reading/sim vcd        # shortcut for run_sim.py --trace --vcd
 
 # Run default demo.S with cycle-by-cycle pipeline trace + VCD waveform
 python3 rv32i_reading/sim/run_sim.py --trace --vcd

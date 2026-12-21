@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Build and run the standalone Verilator simulator for rv32i_reading/src/."""
+"""Run the standalone Verilator simulator for rv32i_reading/src/ (built via Makefile)."""
 
 from __future__ import annotations
 
 import argparse
-import os
 import re
 import shutil
 import subprocess
@@ -19,35 +18,19 @@ BUILD_DIR = SIM_DIR / "build"
 BINARY = BUILD_DIR / "obj_dir/Vtb_rv32i"
 DEFAULT_PROG = SIM_DIR / "demo.S"
 
-# cvw.sv defines package cvw; mux.sv holds mux2/mux3. Other primitives resolve via -y.
-GENERIC_EXPLICIT = [REPO_ROOT / "src/cvw.sv", REPO_ROOT / "src/generic/mux.sv"]
-GENERIC_LIB_DIRS = ["src/generic", "src/generic/flop", "src/generic/mem"]
-
 D_PC_RE = re.compile(r"D:([0-9a-fA-F]{8})")
 OBJDUMP_RE = re.compile(r"^\s*([0-9a-fA-F]+):\s+[0-9a-fA-F]+\s+(.+)$")
 
 
-def compile_sim(force: bool) -> None:
-    rtl = sorted((SIM_DIR.parent / "src").rglob("*.sv"))
-    deps = rtl + [SIM_DIR / "tb_rv32i.sv", SIM_DIR / "wrapper_sim.c"]
-    if not force and BINARY.is_file() and all(f.stat().st_mtime <= BINARY.stat().st_mtime for f in deps):
+def build_sim(rebuild: bool) -> None:
+    """Ensure Vtb_rv32i is up to date using rv32i_reading/sim/Makefile."""
+    make_cmd = ["make", "--no-print-directory", "-C", str(SIM_DIR)]
+    if not rebuild and subprocess.run([*make_cmd, "-q", "build"]).returncode == 0:
         return
-
-    BINARY.parent.mkdir(parents=True, exist_ok=True)
-    cmd = [
-        "verilator", "--binary", "--assert", "--no-trace-top",
-        "--trace", "--trace-max-array", "32",
-        "-j", str(os.cpu_count() or 1),
-        "--prefix", "Vtb_rv32i", "--top-module", "tb_rv32i",
-        "-Wno-UNUSEDSIGNAL", "-Wno-VARHIDDEN", "-Wno-GENUNNAMED", "-Wno-PINCONNECTEMPTY",
-        "--Mdir", str(BINARY.parent), "-o", "Vtb_rv32i",
-        *[arg for d in GENERIC_LIB_DIRS for arg in ("-y", str(REPO_ROOT / d))],
-        *[str(p) for p in GENERIC_EXPLICIT],
-        str(SIM_DIR / "tb_rv32i.sv"), str(SIM_DIR / "wrapper_sim.c"),
-        *[str(p) for p in rtl],
-    ]
-    print("Compiling standalone RV32I simulator...")
-    subprocess.run(cmd, cwd=REPO_ROOT, check=True)
+    if shutil.which("verilator") is None:
+        sys.exit("Error: verilator not found. Run `source setup.sh` inside your Wally distrobox first.")
+    target = "rebuild" if rebuild else "build"
+    subprocess.run([*make_cmd, target], check=True)
 
 
 def elf_to_memfile(elf: Path, out: Path) -> None:
@@ -114,13 +97,11 @@ def main() -> None:
     parser.add_argument("--rebuild", action="store_true", help="Force Verilator recompilation")
     args = parser.parse_args()
 
-    if shutil.which("verilator") is None:
-        sys.exit("Error: verilator not found. Run `source setup.sh` inside your Wally distrobox first.")
-    prog = Path(args.program)
+    prog = Path(args.program).resolve()
     if not prog.is_file():
-        sys.exit(f"Error: program not found: {prog}")
+        sys.exit(f"Error: program not found: {args.program}")
 
-    compile_sim(args.rebuild)
+    build_sim(args.rebuild)
     memfile, tohost, disasm = prepare_program(prog, args.trace)
 
     vcd_path: Path | None = None
