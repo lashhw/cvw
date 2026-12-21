@@ -1,7 +1,6 @@
 // ============================================================================
 // Minimal RV32I reading copy of src/lsu/swbytemask.sv
 // Dead ByteMaskExtended port removed (fixed to WORDLEN=32, EXTEND=0)
-// For human reading only — not standalone simulation/synthesis
 // ============================================================================
 
 ///////////////////////////////////////////

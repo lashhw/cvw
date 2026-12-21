@@ -1,7 +1,6 @@
 // ============================================================================
 // Minimal RV32I reading copy of src/lsu/dtim.sv
 // Dead reset port removed (fixed to LLEN=32, PA_BITS=34, USE_SRAM=0, DTIM_RANGE=0x007FFFFF)
-// For human reading only — not standalone simulation/synthesis
 // ============================================================================
 
 ///////////////////////////////////////////

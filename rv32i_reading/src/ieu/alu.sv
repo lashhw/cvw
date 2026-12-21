@@ -1,7 +1,6 @@
 // ============================================================================
 // Minimal RV32I reading copy of src/ieu/alu.sv
 // Dead signals/ports removed (no BMU, Zicond, Zk*, W64, pass-through aliases)
-// For human reading only — not standalone simulation/synthesis
 // ============================================================================
 
 ///////////////////////////////////////////

@@ -1,7 +1,6 @@
 // ============================================================================
 // Minimal RV32I reading copy of src/lsu/subwordread.sv
 // Dead signals/ports removed (no FpLoadStoreM, BigEndianM, DblWordM, ld/lwu/fl*)
-// For human reading only — not standalone simulation/synthesis
 // ============================================================================
 
 ///////////////////////////////////////////

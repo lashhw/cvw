@@ -1,7 +1,6 @@
 // ============================================================================
 // Minimal RV32I reading copy of src/ieu/extend.sv
 // Dead case removed (no Atomic/CMO zero-offset immediate)
-// For human reading only — not standalone simulation/synthesis
 // ============================================================================
 
 ///////////////////////////////////////////

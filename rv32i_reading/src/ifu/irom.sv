@@ -1,7 +1,6 @@
 // ============================================================================
 // Minimal RV32I reading copy of src/ifu/irom.sv
 // Dead branches removed (no Zca dual-bank interleaving)
-// For human reading only — not standalone simulation/synthesis
 // ============================================================================
 
 ///////////////////////////////////////////

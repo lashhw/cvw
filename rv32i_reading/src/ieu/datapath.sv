@@ -1,7 +1,6 @@
 // ============================================================================
 // Minimal RV32I reading copy of src/ieu/datapath.sv
 // Dead signals/ports removed (no FPU, MDU, CSR, SC, BMU, Zicond, W64)
-// For human reading only — not standalone simulation/synthesis
 // ============================================================================
 
 ///////////////////////////////////////////

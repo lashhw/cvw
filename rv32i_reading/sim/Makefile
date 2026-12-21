@@ -1,19 +1,23 @@
-# Standalone Verilator simulator build for rv32i_reading/src/.
+# Standalone Verilator simulator build & run for rv32i_reading/src/.
 #
 # Common commands (run from rv32i_reading/sim/ or via `make -C rv32i_reading/sim`):
-#   make          Build the Verilator simulator binary (build/obj_dir/Vtb_rv32i)
-#   make -Bn      Dry-run: print the exact verilator command without running it
-#   make rebuild  Remove build/obj_dir and recompile from scratch
-#   make demo     Run demo.S
-#   make trace    Run demo.S with cycle-by-cycle pipeline trace
-#   make vcd      Run demo.S with pipeline trace + VCD waveform
-#   make clean    Remove all generated files in build/
+#   make                      Build the simulator binary (build/obj_dir/Vtb_rv32i)
+#   make rebuild              Remove build/obj_dir and recompile from scratch
+#   make run   [ELF=...]      Run an ELF (default: build/demo.elf, built from demo.S)
+#   make trace [ELF=...]      Run with cycle-by-cycle pipeline trace
+#   make vcd   [ELF=...]      Run with pipeline trace + VCD waveform
+#   make disasm [ELF=...]     Print objdump disassembly of ELF
+#   make clean                Remove all generated files in build/
 
 REPO_ROOT := ../..
 RTL_DIR   := ../src
 BUILD_DIR := build
 OBJ_DIR   := $(BUILD_DIR)/obj_dir
 SIM_BIN   := $(OBJ_DIR)/Vtb_rv32i
+
+# Program to run (defaults to demo.S -> build/demo.elf -> build/demo.memfile)
+ELF     ?= $(BUILD_DIR)/demo.elf
+MEMFILE := $(BUILD_DIR)/$(basename $(notdir $(ELF))).memfile
 
 # --- 1. Testbench & DPI stub -------------------------------------------------
 # wrapper_sim.c provides the getenvval() DPI-C stub imported by rom1p1r / ram1p1rwbe.
@@ -48,7 +52,7 @@ JOBS ?= $(shell nproc 2>/dev/null || echo 1)
 VERILATOR_FLAGS := \
 	--binary \
 	--assert \
-	--trace --no-trace-top --trace-max-array 32 \
+	--trace --trace-max-array 32 \
 	-j $(JOBS) \
 	--prefix Vtb_rv32i \
 	--top-module tb_rv32i \
@@ -56,8 +60,9 @@ VERILATOR_FLAGS := \
 	--Mdir $(OBJ_DIR) \
 	-o Vtb_rv32i
 
-# --- 5. Targets --------------------------------------------------------------
-.PHONY: build rebuild demo trace vcd clean
+# --- 5. Hardware build (RTL -> Verilator simulator) --------------------------
+.PHONY: build rebuild run trace vcd disasm clean
+.DELETE_ON_ERROR:
 
 build: $(SIM_BIN)
 
@@ -69,14 +74,29 @@ rebuild:
 	rm -rf $(OBJ_DIR)
 	$(MAKE) build
 
-demo:
-	python3 run_sim.py
+# --- 6. Software build (.S -> .elf -> .memfile) ------------------------------
+$(BUILD_DIR)/%.elf: %.S link.ld
+	@mkdir -p $(BUILD_DIR)
+	riscv64-unknown-elf-gcc -march=rv32i -mabi=ilp32 -nostdlib -nostartfiles -static -Wl,--no-warn-rwx-segments -T link.ld $< -o $@
 
-trace:
-	python3 run_sim.py --trace
+$(MEMFILE): $(ELF)
+	@mkdir -p $(BUILD_DIR)
+	riscv64-unknown-elf-objcopy $< -O binary $(BUILD_DIR)/tmp.bin
+	od -An -tx4 -v -w4 $(BUILD_DIR)/tmp.bin | tr -d ' ' > $@
+	@rm -f $(BUILD_DIR)/tmp.bin
 
-vcd:
-	python3 run_sim.py --trace --vcd
+# --- 7. Simulation targets ---------------------------------------------------
+run: build $(MEMFILE)
+	python3 run_sim.py $(ELF) $(MEMFILE)
+
+trace: build $(MEMFILE)
+	python3 run_sim.py $(ELF) $(MEMFILE) --trace
+
+vcd: build $(MEMFILE)
+	python3 run_sim.py $(ELF) $(MEMFILE) --trace --vcd
+
+disasm: $(ELF)
+	riscv64-unknown-elf-objdump -d $(ELF)
 
 clean:
 	rm -rf $(BUILD_DIR)

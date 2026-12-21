@@ -1,7 +1,6 @@
 // ============================================================================
 // Minimal RV32I reading copy of src/ieu/comparator.sv
 // Parameter fixed to WIDTH=32
-// For human reading only — not standalone simulation/synthesis
 // ============================================================================
 
 ///////////////////////////////////////////

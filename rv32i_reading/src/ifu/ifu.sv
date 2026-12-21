@@ -1,7 +1,6 @@
 // ============================================================================
 // Minimal RV32I reading copy of src/ifu/ifu.sv
 // Dead signals/ports removed (no I$, AHB bus, MMU/TLB, PMP, BPred/ICPred, Zca/spill, CSR/Trap)
-// For human reading only — not standalone simulation/synthesis
 // ============================================================================
 
 ///////////////////////////////////////////

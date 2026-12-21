@@ -1,7 +1,6 @@
 // ============================================================================
 // Minimal RV32I reading copy of src/hazard/hazard.sv
 // Dead signals/ports removed (no TrapM, RetM, CSRWriteFenceM, BPRedirectD, LSUStallM, IFUStallF, FPU/Div)
-// For human reading only — not standalone simulation/synthesis
 // ============================================================================
 
 ///////////////////////////////////////////

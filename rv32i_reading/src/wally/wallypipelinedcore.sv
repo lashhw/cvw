@@ -1,7 +1,6 @@
 // ============================================================================
 // Minimal RV32I reading copy of src/wally/wallypipelinedcore.sv
 // Dead signals/ports removed (no CSR/Priv, Trap/Ret, FPU, MDU, AHB, Cache, MMU, BPred, Atomic)
-// For human reading only — not standalone simulation/synthesis
 // ============================================================================
 
 ///////////////////////////////////////////

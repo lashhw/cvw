@@ -7,28 +7,27 @@ A minimal, human-readable **RV32I reading copy** derived from CORE-V-Wally's RTL
 A minimal simulator for reading and running `rv32i_reading/src/` by itself:
 - [sim/tb_rv32i.sv](sim/tb_rv32i.sv): Testbench (clock, reset, IROM/DTIM loading, pipeline trace, HTIF `tohost`/console, non-zero register dump)
 - [sim/wrapper_sim.c](sim/wrapper_sim.c): Minimal DPI-C `getenvval` stub required by `rom1p1r.sv` / `ram1p1rwbe.sv`
-- [sim/Makefile](sim/Makefile): Builds `Vtb_rv32i` with Verilator (`build`, `make -Bn`, `rebuild`, `clean`, plus `demo`/`trace`/`vcd` shortcuts)
-- [sim/run_sim.py](sim/run_sim.py): Invokes `make` to keep `Vtb_rv32i` up to date, prepares `.S`/`.elf`/`.memfile` inputs, and annotates `--trace` with `objdump -d`
+- [sim/Makefile](sim/Makefile): Single entry point — builds `Vtb_rv32i` with Verilator, compiles `.S` → `.elf` → `.memfile`, and runs simulation (`build`, `rebuild`, `clean`, `run`, `trace`, `vcd`, `disasm`)
+- [sim/run_sim.py](sim/run_sim.py): Helper invoked by `Makefile` to look up `tohost`, run `Vtb_rv32i`, and annotate `--trace` with `objdump -d`
 - [sim/link.ld](sim/link.ld): Linker script anchored at `0x80000000`
 - [sim/demo.S](sim/demo.S): Short self-checking RV32I demo covering forwarding, `StoreStallD`, `LoadStallD`, subword `sb`/`lb`/`lbu`, branch flush, and `jal`/`jalr`
 
 ```bash
 source setup.sh
 
-# Inspect the exact Verilator command or build/clean the simulator
-make -C rv32i_reading/sim -Bn
-make -C rv32i_reading/sim build
-make -C rv32i_reading/sim vcd        # shortcut for run_sim.py --trace --vcd
+# Run default demo.S (auto-builds Vtb_rv32i, build/demo.elf, and build/demo.memfile)
+make -C rv32i_reading/sim run
+make -C rv32i_reading/sim trace
+make -C rv32i_reading/sim vcd
 
-# Run default demo.S with cycle-by-cycle pipeline trace + VCD waveform
-python3 rv32i_reading/sim/run_sim.py --trace --vcd
+# Run any compiled RV32I ELF (paths are relative to rv32i_reading/sim/)
+make -C rv32i_reading/sim run ELF=../../addins/riscv-arch-test/work/cvw-rv32i/elfs/rv32i/I/I-add-00.elf
+make -C rv32i_reading/sim trace ELF=../../addins/riscv-arch-test/work/cvw-rv32i/elfs/rv32i/I/I-lw-00.elf
 
-# Run any RV32I .S program or ACT4 .elf / .elf.memfile
-python3 rv32i_reading/sim/run_sim.py addins/riscv-arch-test/work/cvw-rv32i/elfs/rv32i/I/I-add-00.elf
-python3 rv32i_reading/sim/run_sim.py addins/riscv-arch-test/work/cvw-rv32i/elfs/rv32i/I/I-lw-00.elf.memfile
+# Rebuild or clean build artifacts
+make -C rv32i_reading/sim rebuild
+make -C rv32i_reading/sim clean
 ```
-
-Options for [sim/run_sim.py](sim/run_sim.py): `--trace`, `--vcd [PATH]`, `--max-cycles N`, `--rebuild`.
 
 ## Cycle-by-Cycle Golden Verification with Verilator
 

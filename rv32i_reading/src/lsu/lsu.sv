@@ -1,7 +1,6 @@
 // ============================================================================
 // Minimal RV32I reading copy of src/lsu/lsu.sv
 // Dead signals/ports removed (no D$, AHB bus, MMU/TLB/HPTW, PMP, Atomic, FPU, BigEndian, Misalign)
-// For human reading only — not standalone simulation/synthesis
 // ============================================================================
 
 /////////////////////////////////////////////////////////////////////////////////////////////////////////

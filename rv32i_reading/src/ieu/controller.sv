@@ -2,7 +2,6 @@
 // Minimal RV32I reading copy of src/ieu/controller.sv
 // Dead signals/ports removed (no CSR/Priv, FPU, MDU, BMU, Zicond, Atomic, CMO, Prefetch, W64)
 // ControlsD compacted from 24 bits to 14 live RV32I bits
-// For human reading only — not standalone simulation/synthesis
 // ============================================================================
 
 ///////////////////////////////////////////

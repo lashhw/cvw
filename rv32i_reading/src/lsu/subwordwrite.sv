@@ -1,7 +1,6 @@
 // ============================================================================
 // Minimal RV32I reading copy of src/lsu/subwordwrite.sv
 // Fixed to LLEN=32 (sb/sh/sw only)
-// For human reading only — not standalone simulation/synthesis
 // ============================================================================
 
 ///////////////////////////////////////////

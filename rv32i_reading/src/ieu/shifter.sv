@@ -1,7 +1,6 @@
 // ============================================================================
 // Minimal RV32I reading copy of src/ieu/shifter.sv
 // Dead signals/ports removed (no RV64, W64, Rotate, TruncAmt alias)
-// For human reading only — not standalone simulation/synthesis
 // ============================================================================
 
 ///////////////////////////////////////////

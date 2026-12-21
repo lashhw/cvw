@@ -1,7 +1,6 @@
 // ============================================================================
 // Minimal RV32I reading copy of src/ieu/ieu.sv
 // Dead signals/ports removed (no CSR/Priv, FPU, MDU, BMU, Zicond, Atomic, CMO, Prefetch, W64)
-// For human reading only — not standalone simulation/synthesis
 // ============================================================================
 
 ///////////////////////////////////////////

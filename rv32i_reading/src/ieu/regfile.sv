@@ -1,7 +1,6 @@
 // ============================================================================
 // Minimal RV32I reading copy of src/ieu/regfile.sv
 // Fixed to XLEN=32, 32 registers (no E_SUPPORTED), LATCH_BASED=1
-// For human reading only — not standalone simulation/synthesis
 // ============================================================================
 
 ///////////////////////////////////////////

@@ -1,7 +1,6 @@
 // ============================================================================
 // Minimal RV32I reading copy of src/wally/wallypipelinedsoc.sv
 // Dead signals/ports removed (no uncore, AHB bus, CLINT, PLIC, GPIO, UART, SPI, PWM)
-// For human reading only — not standalone simulation/synthesis
 // ============================================================================
 
 ///////////////////////////////////////////
